@@ -9,7 +9,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import data from "../data/personalData";
 
-const categories = ["All", "AI", "Backend", "Frontend", "Database", "Languages", "Security", "DevOps"];
+const categories = ["All", "Backend", "Frontend", "Database", "Languages", "Security", "DevOps"];
 
 export default function Skills() {
   const [activeCategory, setActiveCategory] = useState("All");

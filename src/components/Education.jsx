@@ -126,8 +126,12 @@ export default function Education() {
                 className="glass-strong rounded-2xl p-5 border border-white/10 hover:border-accent-400/40 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 group"
               >
                 <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-accent-400/15 border border-accent-400/30 flex items-center justify-center text-lg text-accent-400 shrink-0 group-hover:scale-110 transition-transform">
-                    <Icon />
+                  <div className={`w-10 h-10 rounded-xl ${cert.logo ? "bg-white overflow-hidden" : "bg-accent-400/15"} border border-accent-400/30 flex items-center justify-center text-lg text-accent-400 shrink-0 group-hover:scale-110 transition-transform`}>
+                    {cert.logo ? (
+                      <img src={`${import.meta.env.BASE_URL}${cert.logo}`} alt="" className="w-full h-full object-contain p-1" />
+                    ) : (
+                      <Icon />
+                    )}
                   </div>
                   <div className="flex-1">
                     <div className="flex items-start justify-between gap-2">

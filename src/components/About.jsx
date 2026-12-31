@@ -72,9 +72,6 @@ export default function About() {
                 I am a Full-Stack Developer and third-year Computer Science &amp; Information Systems student at <strong className="text-white">Badr University in Assiut</strong> (enrolled 2024, expected graduation: 2028 &bull; <strong className="text-brand-400 font-bold">GPA: 3.3</strong>).
               </p>
               <p>
-                My workflow is <strong className="text-brand-300">AI-first</strong>: AI agents, mainly Claude Code and Google Antigravity, write most of the code from my specs and prompts. I make the architecture decisions, review the changes, and run the tests before anything ships.
-              </p>
-              <p>
                 I specialize in engineering end-to-end applications across the modern web stack, utilizing <strong className="text-brand-300">React, Node.js/Express, ASP.NET Core, Microsoft SQL Server, and MongoDB Atlas</strong>. My experience spans modular REST API development, database architecture, payment and shipping integrations, and application security hardening.
               </p>
               <p>
