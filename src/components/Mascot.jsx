@@ -10,6 +10,7 @@
  */
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createTextReaction } from "./textReaction";
 import { createGuide } from "./mascotGuide";
 import "./mascot.css";
 
@@ -21,9 +22,9 @@ const HANDS = 84; // px from the feet up to the raised hands, at scale 1
 const GRIP = 8; // hands sit this far under the cursor hotspot
 const INTERACTIVE = "a,button,input,textarea,select,label,[role=button]";
 const MODAL = ".fixed.inset-0.z-50";
-const TAP_MOVE = 10; // px a finger may drift and still count as a tap
-const TAP_TIME = 400; // ms
-const HIGH_TAP = 0.35; // taps above this share of the screen are out of reach
+const TAP_MOVE = 16; // px a finger may drift and still count as a tap
+const TAP_TIME = 650; // ms
+
 const FAST_SCROLL = 1200; // px/s
 const GLYPHS = ["</>", "{ }", "=>"];
 
@@ -284,30 +285,22 @@ function startMascot(layer) {
     s.vx = 0;
     s.vy = 0;
     s.cooldown = 2.5;
-    if (s.goal?.jumped) s.goal = null;
-    else if (s.goal?.type === "ring") s.cooldown = 0;
     setState("land");
   };
 
-  const canJumpTouch = () =>
-    s.goal?.type === "ring" && !s.goal.jumped && s.cooldown <= 0 && Math.abs(s.goal.x - s.x) <= 40;
-
   const guide = createGuide(layer, touch);
+  const textReaction = createTextReaction(layer);
+  const lasso = layer.querySelector(".mascot-lasso");
   let cue;
   const canJump = () => cue?.mood !== "pull" && (
-    touch ? canJumpTouch() : mouse.seen && mouse.inside && !mouse.down && !mouse.interactive &&
+    !touch && mouse.seen && mouse.inside && !mouse.down && !mouse.interactive &&
     s.cooldown <= 0 && s.rest < 5 && mouse.y > height * 0.4 &&
     mouse.y < ground - HANDS * scale - GRIP && Math.abs(mouse.x - s.x) <= 40);
 
   /* Touch: what happens once he reaches the tapped x */
   const arrive = () => {
-    const { type, jumped } = s.goal;
-    if (type === "ring" && !jumped) return;
-    if (type === "up" || type === "hello") {
-      s.wave = true;
-      s.anticT = 1.3;
-      if (type === "up") s.lookUp = 1.8;
-    }
+    s.wave = true;
+    s.anticT = 1.3;
     s.goal = null;
     s.settled = 0;
   };
@@ -401,14 +394,28 @@ function startMascot(layer) {
       s.y = ground;
       grounded(dt);
     } else if (state === "crouch") {
-      if (touch) s.y = ground;
       if (!mouse.inside || mouse.interactive || mouse.down) setState("idle");
       else if (s.t >= 0.12) {
         const rise = Math.max(12, ground - (mouse.y + GRIP + HANDS * scale));
         s.vy = -Math.sqrt(2 * GRAVITY * (rise + 6));
         s.vx = clamp((mouse.x - s.x) / (-s.vy / GRAVITY), -500, 500);
-        if (s.goal) s.goal.jumped = true;
+
         setState("jump");
+      }
+    } else if (state === "jump" && s.flight) {
+      // A fresh tap can redirect him in mid-air, even before the last landing.
+      const f = s.flight;
+      const u = Math.min(1, s.t / f.duration);
+      const travel = u * (2 - u);
+      s.x = f.x + (mouse.x - f.x) * travel;
+      const targetY = mouse.y + GRIP + HANDS * scale;
+      s.y = f.y + (targetY - f.y) * travel - 4 * f.arc * u * (1 - u);
+      if (u === 1) {
+        s.flight = null;
+        s.goal = null;
+        s.gripX = s.gripY = s.vx = s.vy = 0;
+        s.spin = -s.face * 5;
+        setState("hang");
       }
     } else if (state === "jump" || state === "fall") {
       s.vy += GRAVITY * dt;
@@ -426,11 +433,6 @@ function startMascot(layer) {
           s.gripY = missY;
           s.rot = 0;
           s.spin = clamp(-s.vx / 90, -3, 3);
-          if (touch) {
-            // The ring does not move, so give him a push to swing on
-            s.spin = s.vx > 0 ? -3.4 : 3.4;
-            s.goal = null;
-          }
           mouse.vx = mouse.vy = 0;
           setState("hang");
         } else if (s.vy > 120) setState("fall");
@@ -441,6 +443,11 @@ function startMascot(layer) {
       s.gripY = ease(s.gripY, 0, 22, dt);
       s.x = mouse.x + s.gripX;
       s.y = mouse.y + GRIP + s.gripY + HANDS * scale;
+      // Stretch the line and pull back twice before letting go.
+      if (s.ring && state === "hang") {
+        const slack = Math.min(58 * scale, Math.max(0, ground - s.y - 3));
+        s.y += slack * Math.sin(s.t * Math.PI / 0.65) ** 2;
+      }
       // Damped pendulum driven by the cursor's acceleration
       const length = HANDS * 0.7 * scale;
       const ax = clamp((mouse.vx - lastVx) / dt, -9000, 9000);
@@ -674,6 +681,14 @@ function startMascot(layer) {
         write(ring, "opacity", "0");
       }
     }
+    if (s.ring && (state === "jump" || state === "hang" || state === "slip")) {
+      const x = s.x, y = s.y - HANDS * scale;
+      const tx = s.ring.tapX, ty = s.ring.tapY;
+      const pull = Math.sin(s.ringT * 14) * 13;
+      lasso.setAttribute("d", `M${x} ${y} Q${(x+tx)/2+pull} ${(y+ty)/2+12} ${tx} ${ty}`);
+      write(lasso, "opacity", "1");
+      write(lasso, "strokeDashoffset", String(s.ringT * 65));
+    } else write(lasso, "opacity", "0");
     if (touch) layer.dataset.brace = s.brace > 0 ? "1" : "0";
 
     // Landing dust
@@ -699,10 +714,12 @@ function startMascot(layer) {
     frame = requestAnimationFrame(tick);
     // Settled with the laptop: half rate is enough and saves battery.
     // Phones repaint far more slowly, so they drop to about 12 fps.
-    const settled = s.state === "sit" && s.t > 1;
+    const settled = s.state === "sit" && s.t > 1 && Math.abs(ground - groundTarget) < 0.5;
     if (settled && now - last < (touch ? 80 : 30)) return;
     const dt = clamp((now - last) / 1000, 0.001, settled && touch ? 0.1 : 0.032);
     last = now;
+    const hit = textReaction.update(now);
+    if (hit) guide.read(hit, now);
     const previous = cue;
     cue = guide.update(now, !!s.goal || !["sit", "idle", "run"].includes(s.state));
     if (cue && cue !== previous) {
@@ -727,6 +744,7 @@ function startMascot(layer) {
 
   const onMouseMove = (e) => {
     if (touch) return;
+    textReaction.point(e);
     mouse.x = e.clientX;
     mouse.y = e.clientY;
     if (!mouse.inside) {
@@ -761,55 +779,50 @@ function startMascot(layer) {
     const y = e.clientY;
     const onHim = Math.abs(x - s.x) < 30 * scale + 4 && y > s.y - 84 * scale - 6 && y < s.y + 8;
     // A link or button under him wins over petting him
-    if (onHim && !interactive) {
-      if (["idle", "run", "sit", "land"].includes(s.state)) {
-        s.cheer = 1.1;
-        s.goal = null;
-        s.anticT = s.vx = 0;
-        setState("idle");
-      }
+    textReaction.point(e);
+    if (onHim && !interactive && ["idle", "run", "sit", "land"].includes(s.state)) {
+      s.cheer = 1.1;
+      s.goal = null;
+      s.anticT = s.vx = 0;
+      setState("idle");
       return;
     }
-    if (s.state === "hang" || s.state === "slip") release();
-    else if (s.state === "jump") setState("fall");
-    else if (s.state === "sit" || s.state === "crouch") setState("idle");
-    s.cheer = s.lookUp = s.anticT = s.settled = 0;
-
     const goalX = clamp(x, 26, width - 26);
-    if (interactive) s.goal = { type: "walk", x: goalX };
-    else if (y <= height * HIGH_TAP) s.goal = { type: "up", x: goalX };
-    else {
-      // Very low taps are raised a little so he has room to hang
-      const goalY = Math.min(y, ground - HANDS * scale - GRIP - 14);
-      s.goal = { type: "ring", x: goalX, y: goalY, jumped: false };
-      s.ring = { x: goalX, y: goalY };
-      s.ringT = 0;
-      s.cooldown = 0;
-      // The ring stands in for the cursor while he jumps and hangs
-      mouse.x = mouse.px = goalX;
-      mouse.y = mouse.py = goalY;
-      mouse.vx = mouse.vy = 0;
-      mouse.inside = true;
-    }
+    const goalY = clamp(y, 74, Math.max(74, ground - HANDS * scale - GRIP - 16));
+    const distance = Math.hypot(goalX - s.x, goalY - s.y);
+    s.cheer = s.lookUp = s.anticT = s.settled = s.brace = 0;
+    s.vx = s.vy = s.rot = s.spin = s.ringT = 0;
+    s.face = goalX >= s.x ? 1 : -1;
+    s.goal = { type: "ring", x: goalX, y: goalY };
+    s.ring = { x: goalX, y: goalY, tapX: x, tapY: y };
+    s.flight = { x: s.x, y: s.y, duration: clamp(distance / 1200, 0.28, 0.6),
+      arc: Math.min(44, Math.max(0, Math.min(s.y - HANDS * scale, goalY) - 74)) };
+    mouse.x = mouse.px = goalX;
+    mouse.y = mouse.py = goalY;
+    mouse.vx = mouse.vy = 0;
+    mouse.inside = true;
+    mouse.interactive = mouse.down = false;
+    setState("jump");
+    s.t = 0;
   };
 
   let press = null;
   const onPointerDown = (e) => {
-    if (!touch) return;
+    if (!touch && e.pointerType !== "touch") return;
     s.rest = 0;
     // A second finger means pinch, not tap
-    press = e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp, scroll: window.scrollY } : null;
+    press = e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp } : null;
   };
   // Fired when the browser takes the gesture over for scrolling or zoom
   const onPointerCancel = () => (press = null);
   const onPointerUp = (e) => {
-    if (!touch) return;
+    if (!touch && e.pointerType !== "touch") return;
     s.rest = 0;
     const start = press;
     press = null;
     if (!start || e.pointerId !== start.id) return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_MOVE) return;
-    if (e.timeStamp - start.at >= TAP_TIME || Math.abs(window.scrollY - start.scroll) > 2) return;
+    if (e.timeStamp - start.at >= TAP_TIME) return;
     tap(e);
   };
 
@@ -818,12 +831,18 @@ function startMascot(layer) {
   const onScroll = (e) => {
     mouse.dirty = true;
     guide.scroll();
+    textReaction.reset();
     if (!touch) return;
     const moved = Math.abs(window.scrollY - scrollY);
     const elapsed = Math.max(16, e.timeStamp - scrollAt);
     scrollY = window.scrollY;
     scrollAt = e.timeStamp;
     // Once braced, any further scrolling keeps him braced
+    if (moved > 2 && !s.flight && !s.ring && s.brace <= 0 && ["sit", "idle", "run"].includes(s.state)) {
+      s.cheer = 0.55;
+      s.rest = 0;
+      if (s.state === "sit") setState("idle");
+    }
     if ((moved / elapsed) * 1000 > FAST_SCROLL || (s.brace > 0 && moved > 2)) s.brace = 0.2;
   };
 
@@ -833,7 +852,7 @@ function startMascot(layer) {
     if (touch && width !== wasWidth) {
       // Rotated: forget the old target and drop him onto the new floor
       ground = groundTarget;
-      s.goal = s.ring = null;
+      s.goal = s.ring = s.flight = null;
       write(ring, "opacity", "0");
       write(pulse, "opacity", "0");
       if (["hang", "slip", "jump", "crouch"].includes(s.state)) setState("fall");
@@ -900,7 +919,8 @@ export default function Mascot() {
 
   return (
     <div ref={layerRef} className="mascot-layer" aria-hidden="true">
-      <svg className="mascot-cord" focusable="false"><path className="mascot-thread" /></svg>
+      <svg className="mascot-cord" focusable="false"><path className="mascot-thread" /><path className="mascot-lasso" /></svg>
+      <span className="mo-word" /><span className="mo-letter" />
       <span className="mascot-speech" />
       <div className="mascot">
         <svg width="64" height="84" viewBox="0 0 128 168" focusable="false">

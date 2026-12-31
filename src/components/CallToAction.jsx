@@ -7,7 +7,7 @@
  */
 
 import { motion } from "framer-motion";
-import { HiMail, HiPhone, HiDownload, HiLightningBolt } from "react-icons/hi";
+import { HiMail, HiPhone, HiExternalLink, HiLightningBolt } from "react-icons/hi";
 import { FaWhatsapp, FaLinkedin, FaGithub, FaMapMarkerAlt } from "react-icons/fa";
 import data from "../data/personalData";
 
@@ -74,14 +74,14 @@ export default function CallToAction() {
 
           {/* Download Official CV */}
           <a
-            href={`${import.meta.env.BASE_URL}Mohamed_Diaa_CV.pdf`}
-            download="Mohamed_Diaa_CV.pdf"
+            href={`${import.meta.env.BASE_URL}resume.html`}
+            data-cv
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-2.5 px-6 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 hover:text-white font-medium text-sm sm:text-base backdrop-blur-md transition-all duration-300"
           >
-            <HiDownload className="text-lg text-accent-400" />
-            <span>Download Official CV (PDF)</span>
+            <HiExternalLink className="text-lg text-accent-400" />
+            <span>View CV (PDF)</span>
           </a>
         </div>
 

@@ -10,7 +10,7 @@ const sections = {
 };
 
 const actions = [
-  ['a[download$="_CV.pdf"]', "My CV! Want a copy?", "Wait! You forgot my CV!", "Thanks for taking a look!"],
+  ['a[data-cv]', "My CV! Want a copy?", "Wait! You forgot my CV!", "Thanks for taking a look!"],
   ['a[href="#projects"]', "Let me show you my work!", "One project? Just one?", "Here we go!"],
   ['a[href="#contact"],a[href^="mailto:"],a[href*="wa.me"]', "Say hi! I’m all ears.", "Aw, leaving so soon?", "Talk soon!"],
   ['a[href*="github.com"]', "Want to see the code?", "But the code’s right here!", "Happy exploring!"],
@@ -73,6 +73,26 @@ export function createGuide(layer, touch) {
     else clear();
   }
 
+  let lastWord = -Infinity;
+  function read(hit, now) {
+    if (hit.node.parentElement?.closest("a,button") || cue?.mood === "pull") return;
+    if (!touch && now - lastWord < 1600) return;
+    const word = hit.word.replace(/^[,;:!?()]+|[,;:!?()]+$/g, "").slice(0, 22);
+    const lines = [
+      [/React|Angular/i, "That’s the front end!"],
+      [/SQL|Mongo|database/i, "Where the data lives!"],
+      [/API|backend|server|Node|NET/i, "Behind the scenes!"],
+      [/Diaa|Mohamed|Samy/i, "Hey, that’s me!"],
+      [/security|OWASP/i, "Lock it down!"],
+      [/project|portfolio/i, "Want to see what I built?"]
+    ];
+    const line = lines.find(([pattern]) => pattern.test(word))?.[1];
+    const text = line || (touch ? "Caught “" + hit.letter + "”!" : "“" + (word || hit.letter) + "” — got it!");
+    speak(text, "read", null, now);
+    cue.until = now + 1300;
+    lastWord = now;
+  }
+
   function scroll() {
     hovered = invited = null;
     sectionAt = performance.now() + 540;
@@ -97,7 +117,7 @@ export function createGuide(layer, touch) {
         const rect = cv && cv.getBoundingClientRect();
         if (rect && !visited.has("cv") && rect.top > 76 && rect.bottom < innerHeight - 96) {
           visited.add("cv");
-          speak("Tap Download CV for a PDF copy.", "point", cv, now);
+          speak("Open my CV to read or save it.", "point", cv, now);
         } else if (!visited.has(section.id)) {
           speak(sections[section.id], "talk", null, now);
         }
@@ -111,7 +131,8 @@ export function createGuide(layer, touch) {
     if (!cue) return;
     const side = s.x < width / 2 ? 1 : -1;
     const x = Math.max(8, Math.min(width - 194, s.x + (side > 0 ? 32 : -218)));
-    const y = Math.max(76, s.y - 65 * scale - 25);
+    const narrow = width < 460 && s.x > width - 226 && s.x < 226;
+    const y = Math.max(76, s.y - 65 * scale - (narrow ? 82 : 25));
     bubble.style.transform = "translate3d(" + x + "px," + y + "px,0)";
     bubble.dataset.side = side > 0 ? "right" : "left";
     if (cue.mood !== "pull" || !mouse.inside) return;
@@ -125,5 +146,5 @@ export function createGuide(layer, touch) {
     thread.style.opacity = "0.8";
   }
 
-  return { hover, activate, scroll, update, draw, clear };
+  return { read, hover, activate, scroll, update, draw, clear };
 }

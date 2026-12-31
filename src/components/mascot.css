@@ -117,3 +117,14 @@
   from { outline: 2px solid #39ffc8; outline-offset: 2px; }
   to { outline: 2px solid transparent; outline-offset: 10px; }
 }
+
+.mo-letter, .mo-word {
+  position:absolute;
+  pointer-events:none;
+  opacity:0;
+  border-radius:4px;
+  transition:opacity .12s;
+}
+.mo-letter { background:#29ffbe38; box-shadow:0 0 0 1px #53efbfaa,0 0 9px #00ffc84d; }
+.mo-word { height:2px;background:linear-gradient(90deg,#00eda3,#29bbfa); }
+.mascot-lasso { fill:none;stroke:#2dffc0;stroke-width:2;stroke-dasharray:5 5;opacity:0; }

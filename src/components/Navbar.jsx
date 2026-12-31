@@ -8,7 +8,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { HiMenuAlt3, HiX, HiDownload } from "react-icons/hi";
+import { HiMenuAlt3, HiX, HiExternalLink } from "react-icons/hi";
 import data from "../data/personalData";
 
 const navLinks = [
@@ -66,17 +66,17 @@ export default function Navbar() {
               </a>
             </li>
           ))}
-          {/* Download CV Button */}
+          {/* View CV Button */}
           <li>
             <a
-              href={`${import.meta.env.BASE_URL}Mohamed_Diaa_CV.pdf`}
-              download="Mohamed_Diaa_CV.pdf"
+              href={`${import.meta.env.BASE_URL}resume.html`}
+              data-cv
               target="_blank"
               rel="noreferrer"
               className="px-5 py-2 rounded-full text-xs xl:text-sm font-semibold text-white bg-gradient-to-r from-brand-400 to-accent-400 hover:shadow-lg hover:shadow-brand-400/30 hover:scale-105 transition-all duration-300 inline-flex items-center gap-1.5"
             >
-              <HiDownload className="text-base" />
-              <span>Resume (PDF)</span>
+              <HiExternalLink className="text-base" />
+              <span>View CV</span>
             </a>
           </li>
         </ul>
@@ -114,15 +114,15 @@ export default function Navbar() {
               ))}
               <li className="w-full pt-2">
                 <a
-                  href={`${import.meta.env.BASE_URL}Mohamed_Diaa_CV.pdf`}
-                  download="Mohamed_Diaa_CV.pdf"
+                  href={`${import.meta.env.BASE_URL}resume.html`}
+                  data-cv
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => setMenuOpen(false)}
                   className="flex items-center justify-center gap-2 w-full py-3 rounded-full text-sm font-bold text-white bg-gradient-to-r from-brand-400 to-accent-400 shadow-lg shadow-brand-400/30"
                 >
-                  <HiDownload className="text-lg" />
-                  <span>Download CV (PDF)</span>
+                  <HiExternalLink className="text-lg" />
+                  <span>View CV (PDF)</span>
                 </a>
               </li>
             </ul>

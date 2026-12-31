@@ -58,7 +58,7 @@ const data = {
       "Engineering robust end-to-end applications, enterprise REST APIs, third-party payment/ERP integrations, and high-performance architectures.",
     ctaProjects: "Explore Projects",
     ctaContact: "Get in Touch",
-    ctaCv: "Download CV",
+    ctaCv: "View CV",
   },
 
   about: {
