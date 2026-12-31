@@ -10,6 +10,7 @@
  */
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createGuide } from "./mascotGuide";
 import "./mascot.css";
 
 const GRAVITY = 2400;
@@ -248,7 +249,7 @@ function startMascot(layer) {
   // Touch: run in from the right edge and wave, so people notice him
   if (touch) {
     s.x = width + 36;
-    s.t = -0.4;
+    s.t = -0.9;
     s.goal = { type: "hello", x: Math.round(width * 0.62) };
   }
 
@@ -291,10 +292,12 @@ function startMascot(layer) {
   const canJumpTouch = () =>
     s.goal?.type === "ring" && !s.goal.jumped && s.cooldown <= 0 && Math.abs(s.goal.x - s.x) <= 40;
 
-  const canJump = () =>
+  const guide = createGuide(layer, touch);
+  let cue;
+  const canJump = () => cue?.mood !== "pull" && (
     touch ? canJumpTouch() : mouse.seen && mouse.inside && !mouse.down && !mouse.interactive &&
     s.cooldown <= 0 && s.rest < 5 && mouse.y > height * 0.4 &&
-    mouse.y < ground - HANDS * scale - GRIP && Math.abs(mouse.x - s.x) <= 40;
+    mouse.y < ground - HANDS * scale - GRIP && Math.abs(mouse.x - s.x) <= 40);
 
   /* Touch: what happens once he reaches the tapped x */
   const arrive = () => {
@@ -318,11 +321,11 @@ function startMascot(layer) {
       return;
     }
     const entering = s.goal?.type === "hello";
-    const target = touch ? (s.goal?.x ?? null) : mouse.seen && mouse.inside ? mouse.x : null;
+    const target = cue?.mood === "pull" ? cue.x : touch ? (s.goal?.x ?? null) : mouse.seen && mouse.inside ? mouse.x : null;
     const dx = target === null ? 0 : clamp(target, 26, width - 26) - s.x;
 
     if (s.state === "sit") {
-      const wake = touch ? !!s.goal : mouse.seen && s.rest < 0.1;
+      const wake = cue || (touch ? !!s.goal : mouse.seen && s.rest < 0.1);
       if (!wake) return;
       s.settled = 0;
       setState("idle");
@@ -332,7 +335,8 @@ function startMascot(layer) {
 
     if (s.state === "run") {
       const gap = Math.max(0, Math.abs(dx) - (touch ? 2 : 14));
-      const wanted = Math.sign(dx) * Math.min(RUN_SPEED * scale, Math.sqrt(2 * ACCEL * 0.7 * gap));
+      // The entrance is slower so it can be seen
+      const wanted = Math.sign(dx) * Math.min(entering ? 190 : RUN_SPEED * scale, Math.sqrt(2 * ACCEL * 0.7 * gap));
       s.vx += clamp(wanted - s.vx, -ACCEL * dt, ACCEL * dt);
       s.x = entering ? s.x + s.vx * dt : clamp(s.x + s.vx * dt, 26, width - 26);
       if (Math.abs(s.vx) > 12) s.face = Math.sign(s.vx);
@@ -357,7 +361,7 @@ function startMascot(layer) {
     const bored = touch
       ? s.settled > 1.5 && s.rest > 1.5 && !s.goal && s.anticT <= 0 && s.cheer <= 0
       : s.rest > 5;
-    if (bored) {
+    if (bored && !cue) {
       setState("sit");
       return;
     }
@@ -537,6 +541,20 @@ function startMascot(layer) {
         upper: 1.35, lower: 1.4, brow: -3,
       });
     }
+    if (cue && state === "idle" && !s.brace && !s.cheer) {
+      const tug = cue.mood === "pull";
+      const focus = tug ? mouse.x : cue.x;
+      if (focus != null && Math.abs(focus - s.x) > 6) s.face = Math.sign(focus - s.x);
+      const beat = Math.sin(t * 12);
+      if (tug) {
+        Object.assign(p, { drop: 6, headY: 3, tilt: 12, browTilt: -20, brow: -3,
+          armR: -70 + beat * 18, elbR: -42 - beat * 25, armL: -40, elbL: -48,
+          hipL: 30, hipR: -24, kneeR: 28, lean: -11 + beat * 5 });
+      } else {
+        Object.assign(p, { armR: -119, elbR: -30 + beat * 23, upper: 1.25, lower: 1.28,
+          headY: -2 + beat, tilt: -6, brow: -3, lean: 0 });
+      }
+    }
     return p;
   };
 
@@ -550,6 +568,7 @@ function startMascot(layer) {
     const stretch = state === "jump" ? -0.07 : 0;
     s.squashV += (-420 * (s.squash - stretch) - 24 * s.squashV) * dt;
     s.squash += s.squashV * dt;
+    if (state === "sit") s.squash = s.squashV = 0;
 
     if (state !== "hang" && state !== "slip") {
       s.rot = ease(s.rot, 0, 9, dt);
@@ -566,7 +585,7 @@ function startMascot(layer) {
     write(swingNode, "transform", `rotate(${((s.rot * 180) / Math.PI).toFixed(2)}deg)`);
     s.flip = ease(s.flip, s.face, 28, dt);
     const wobble = s.brace > 0 && state === "idle" ? Math.sin(s.clock * 22) * 7 : 0;
-    const lean = state === "run" ? pose.lean * s.face : wobble;
+    const lean = state === "run" || (state === "idle" && cue?.mood === "pull") ? pose.lean * s.face : wobble;
     move("squash", `rotate(${lean.toFixed(2)}deg) scale(${(1 + s.squash).toFixed(3)}, ${(1 - s.squash).toFixed(3)})`);
     move("flip", `scaleX(${s.flip.toFixed(3)})`);
     move("logo", `scaleX(${s.face})`);
@@ -614,6 +633,9 @@ function startMascot(layer) {
     let mouth = state === "jump" || state === "hang" ? "grin" : state === "fall" || state === "land" ? "oh" : state === "slip" ? "worry" : "smile";
     if (state === "idle" && s.brace > 0) mouth = "oh";
     else if (state === "idle" && s.cheer > 0) mouth = "grin";
+    if (cue && (state === "idle" || state === "run")) {
+      mouth = cue.mood === "pull" ? "worry" : Math.sin(s.clock * 21) > 0.25 ? "oh" : "grin";
+    }
     for (const name of ["smile", "grin", "oh", "worry"]) show(name, mouth === name ? "1" : "0");
 
     write(stars, "opacity", state === "land" ? "1" : "0");
@@ -675,11 +697,20 @@ function startMascot(layer) {
 
   const tick = (now) => {
     frame = requestAnimationFrame(tick);
-    // Settled with the laptop: half rate is enough and saves battery
-    if (s.state === "sit" && s.t > 1 && now - last < 30) return;
-    const dt = clamp((now - last) / 1000, 0.001, 0.032);
+    // Settled with the laptop: half rate is enough and saves battery.
+    // Phones repaint far more slowly, so they drop to about 12 fps.
+    const settled = s.state === "sit" && s.t > 1;
+    if (settled && now - last < (touch ? 80 : 30)) return;
+    const dt = clamp((now - last) / 1000, 0.001, settled && touch ? 0.1 : 0.032);
     last = now;
+    const previous = cue;
+    cue = guide.update(now, !!s.goal || !["sit", "idle", "run"].includes(s.state));
+    if (cue && cue !== previous) {
+      s.rest = s.anticT = 0;
+      if (cue.mood === "happy") s.cheer = 1.1;
+    }
     update(dt);
+    guide.draw(s, mouse, width, scale, now);
     render(dt);
   };
   const stop = () => {
@@ -714,13 +745,17 @@ function startMascot(layer) {
   };
   const onMouseUp = () => (mouse.down = false);
   const onMouseOut = (e) => {
-    if (!touch && !e.relatedTarget) mouse.inside = false;
+    if (!touch && !e.relatedTarget) {
+      mouse.inside = false;
+      guide.scroll();
+    }
   };
 
   /* ---------- Touch ---------- */
 
   const tap = (e) => {
     if (modalOpen || e.target.closest?.(MODAL)) return;
+    guide.clear();
     const interactive = !!e.target.closest?.(INTERACTIVE);
     const x = e.clientX;
     const y = e.clientY;
@@ -782,6 +817,7 @@ function startMascot(layer) {
   let scrollAt = 0;
   const onScroll = (e) => {
     mouse.dirty = true;
+    guide.scroll();
     if (!touch) return;
     const moved = Math.abs(window.scrollY - scrollY);
     const elapsed = Math.max(16, e.timeStamp - scrollAt);
@@ -811,12 +847,16 @@ function startMascot(layer) {
     const open = !!document.querySelector(MODAL);
     if (open === modalOpen) return;
     modalOpen = open;
+    guide.scroll();
     layer.style.visibility = open ? "hidden" : "";
     sync();
   });
   observer.observe(document.body, { childList: true, subtree: true });
 
   const listeners = [
+    [window, "pointerover", guide.hover],
+    [window, "click", guide.activate],
+    [window, "resize", guide.scroll],
     [window, "mousemove", onMouseMove],
     [window, "mousedown", onMouseDown],
     [window, "mouseup", onMouseUp],
@@ -835,6 +875,7 @@ function startMascot(layer) {
   return () => {
     stop();
     observer.disconnect();
+    guide.clear();
     listeners.forEach(([node, type, fn]) => node.removeEventListener(type, fn));
   };
 }
@@ -859,6 +900,8 @@ export default function Mascot() {
 
   return (
     <div ref={layerRef} className="mascot-layer" aria-hidden="true">
+      <svg className="mascot-cord" focusable="false"><path className="mascot-thread" /></svg>
+      <span className="mascot-speech" />
       <div className="mascot">
         <svg width="64" height="84" viewBox="0 0 128 168" focusable="false">
           <g data-j="swing">

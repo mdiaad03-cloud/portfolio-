@@ -87,3 +87,33 @@
   height: env(safe-area-inset-bottom, 0px);
   visibility: hidden;
 }
+
+.mascot-speech {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 186px;
+  padding: 9px 12px;
+  background: #0c151bfa;
+  color: #ecfff9;
+  border: 1px solid #24e3a0;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px #0006;
+  font: 600 13px/1.35 system-ui, sans-serif;
+  opacity: 0;
+  transition: opacity .18s;
+}
+.mascot-speech[data-side="right"] { border-bottom-left-radius: 3px; }
+.mascot-speech[data-side="left"] { border-bottom-right-radius: 3px; }
+.mascot-speech[data-mood] { opacity: 1; animation: mo-pop .32s ease-out; }
+.mascot-speech[data-mood="pull"] { border-color: #ffc277; color: #ffe4bf; }
+.mascot-speech[data-mood="happy"] { background: #083c30; }
+.mascot-cord { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mascot-thread { fill: none; stroke: #42f4bc; stroke-width: 1.6; stroke-dasharray: 4 6; animation: mo-tug .55s linear infinite; }
+.mo-invite { animation: mo-hint .8s ease-out 2; }
+@keyframes mo-pop { from { scale: .88; } 65% { scale: 1.04; } }
+@keyframes mo-tug { to { stroke-dashoffset: 30; } }
+@keyframes mo-hint {
+  from { outline: 2px solid #39ffc8; outline-offset: 2px; }
+  to { outline: 2px solid transparent; outline-offset: 10px; }
+}
