@@ -22,6 +22,8 @@ import {
   FaGraduationCap,
   FaAward,
   FaTrophy,
+  FaTerminal,
+  FaJava,
 } from "react-icons/fa";
 import {
   SiExpress,
@@ -32,6 +34,11 @@ import {
   SiHtml5,
   SiDotnet,
   SiRailway,
+  SiClaude,
+  SiGoogle,
+  SiSpringboot,
+  SiPostgresql,
+  SiScikitlearn,
 } from "react-icons/si";
 
 import profilePic from "../assets/profile.jpg";
@@ -40,7 +47,7 @@ const PROFILE_IMAGE = profilePic;
 
 const data = {
   name: "Mohamed Diaa El-Din Samy",
-  title: "Full-Stack Developer | .NET • React • Node.js • MongoDB",
+  title: "AI-Native Full-Stack Developer | .NET • React • Node.js • MongoDB",
   id: "2024030095",
   location: "Cairo, Egypt",
   phone: "+201068646465",
@@ -53,9 +60,9 @@ const data = {
   profileImage: PROFILE_IMAGE,
 
   hero: {
-    title: "Full-Stack Developer (.NET • React • Node.js • MongoDB)",
+    title: "AI-Native Full-Stack Developer (.NET • React • Node.js • MongoDB)",
     subtitle:
-      "Engineering robust end-to-end applications, enterprise REST APIs, third-party payment/ERP integrations, and high-performance architectures.",
+      "I build production web apps by directing AI coding agents such as Claude Code and Google Antigravity. I own the architecture, the code review, and the final release.",
     ctaProjects: "Explore Projects",
     ctaContact: "Get in Touch",
     ctaCv: "Download CV",
@@ -133,6 +140,9 @@ Beyond development, I am an ICPC / ECPC-qualified competitive programmer in C++,
 
   /* ── Skills & Tech Stack ─────────────────────────────────────── */
   skills: [
+    { name: "Claude Code", icon: SiClaude, color: "#D97757", category: "AI" },
+    { name: "Google Antigravity", icon: SiGoogle, color: "#4285F4", category: "AI" },
+    { name: "Prompt Engineering", icon: FaTerminal, color: "#A855F7", category: "AI" },
     { name: "React & Vite", icon: FaReact, color: "#61DAFB", category: "Frontend" },
     { name: "Node.js", icon: FaNodeJs, color: "#68A063", category: "Backend" },
     { name: "Express.js", icon: SiExpress, color: "#FFFFFF", category: "Backend" },
@@ -147,6 +157,10 @@ Beyond development, I am an ICPC / ECPC-qualified competitive programmer in C++,
     { name: "Docker & Railway", icon: SiRailway, color: "#A855F7", category: "DevOps" },
     { name: "Git & GitHub", icon: FaGitAlt, color: "#F05032", category: "Tools" },
     { name: "HTML5 / CSS3", icon: SiHtml5, color: "#E34F26", category: "Frontend" },
+    { name: "Java", icon: FaJava, color: "#ED8B00", category: "Languages" },
+    { name: "Spring Boot", icon: SiSpringboot, color: "#6DB33F", category: "Backend" },
+    { name: "PostgreSQL", icon: SiPostgresql, color: "#4169E1", category: "Database" },
+    { name: "pandas & scikit-learn", icon: SiScikitlearn, color: "#F7931E", category: "Languages" },
   ],
 
   /* ── Education Section ───────────────────────────────────────── */
@@ -187,7 +201,7 @@ Beyond development, I am an ICPC / ECPC-qualified competitive programmer in C++,
       icon: FaGraduationCap,
       certificateUrl: "certificates/ITI_CS50_Understanding_Technology.pdf",
       description:
-        "Rigorous training covering computer science principles, memory layout, C, algorithms, and computational problem solving.",
+        "9-hour ITI course on how computers, the internet, multimedia, security, and programming work.",
     },
     {
       title: "Digital Egypt Pioneers Initiative (DEPI) Certificate",
@@ -204,6 +218,62 @@ Beyond development, I am an ICPC / ECPC-qualified competitive programmer in C++,
       description:
         "Certified training in Python programming, script automation, data structures, and modular system development.",
     },
+    {
+      title: "AI Foundations",
+      issuer: "OpenAI Academy • Dec 2026",
+      icon: FaAward,
+      certificateUrl: "https://oaiacademy.credential.net/7c1b3a02-84a8-4fd5-b1c4-004dc614efda",
+      description:
+        "Covers large language models, prompt writing, context setting, output evaluation, and responsible AI use.",
+    },
+    {
+      title: "AWS SimuLearn: AI Practitioner",
+      issuer: "Amazon Web Services (AWS) • Dec 2026",
+      icon: FaAward,
+      certificateUrl: "https://www.credly.com/badges/e50653c8-f7e0-4376-8969-92ff395b6f4d",
+      description:
+        "Training badge for AWS generative AI and AI practitioner fundamentals, issued through Credly.",
+    },
+    {
+      title: "Introduction to Generative AI",
+      issuer: "Google • Dec 2026",
+      icon: FaAward,
+      certificateUrl: "https://www.skills.google/public_profiles/9aa0d971-13ee-49f6-942d-a8dec7bc380b/badges/30306296",
+      description:
+        "Completion badge from Google Skills on what generative AI is and how it is applied.",
+    },
+    {
+      title: "AI Literacy",
+      issuer: "MCIT x Microsoft • Jun 2026",
+      icon: FaAward,
+      certificateUrl: "certificates/MCIT_AI_Literacy.pdf",
+      description:
+        "AI fundamentals course completed through MCIT's AI Empower Yourself program.",
+    },
+    {
+      title: "Intro to AI Ethics",
+      issuer: "Kaggle • Dec 2026",
+      icon: FaAward,
+      certificateUrl: "https://www.kaggle.com/learn/certification/mohameddiaa2026/intro-to-ai-ethics",
+      description:
+        "Practical course on designing AI systems that are fair and responsible.",
+    },
+    {
+      title: "Python",
+      issuer: "Kaggle • Dec 2026",
+      icon: FaPython,
+      certificateUrl: "https://www.kaggle.com/learn/certification/mohameddiaa2026/python",
+      description:
+        "Hands-on Python course covering functions, data types, loops, and external libraries.",
+    },
+    {
+      title: "Intro to Programming",
+      issuer: "Kaggle • Dec 2026",
+      icon: FaAward,
+      certificateUrl: "https://www.kaggle.com/learn/certification/mohameddiaa2026/intro-to-programming",
+      description:
+        "Programming fundamentals in Python, from variables and functions to conditions and lists.",
+    },
   ],
 
   /* ── Work Experience ─────────────────────────────────────────── */
@@ -215,6 +285,7 @@ Beyond development, I am an ICPC / ECPC-qualified competitive programmer in C++,
       type: "Commercial Production Platform",
       points: [
         "Developed and actively maintain a laptop e-commerce platform with a React/Vite storefront and an administrative analytics dashboard.",
+        "Directed Claude Code agents with structured prompts to speed up coding, refactoring, and debugging, validating the output before release.",
         "Built executive dashboard analytics to clarify where money is spent, monitor sales and profit flows, and support faster business decision-making.",
         "Engineered backend REST API modules for authentication, users, products, sales, online orders, shipping, and storefront settings using Node.js & Express.js.",
         "Implemented real-time product filtration, cart, checkout, order tracking, and dark/light themes.",

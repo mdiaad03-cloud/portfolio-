@@ -115,7 +115,9 @@ export default function Education() {
           {data.certifications.map((cert) => {
             const Icon = cert.icon;
             const certLink = cert.certificateUrl
-              ? `${import.meta.env.BASE_URL}${cert.certificateUrl}`
+              ? cert.certificateUrl.startsWith("http")
+                ? cert.certificateUrl
+                : `${import.meta.env.BASE_URL}${cert.certificateUrl}`
               : null;
 
             return (
