@@ -271,6 +271,15 @@ Beyond development, I am an ICPC / ECPC-qualified competitive programmer in C++,
       description:
         "Programming fundamentals in Python, from variables and functions to conditions and lists.",
     },
+    {
+      title: "English Language Course",
+      issuer: "Badr University in Assiut (BUA) • 2025/2026",
+      icon: FaAward,
+      logo: "images/logos/bua.png",
+      certificateUrl: "certificates/BUA_English_Language_Course.pdf",
+      description:
+        "Completed the integrated levels of the English language course at the university's Languages & Training Center.",
+    },
   ],
 
   /* ── Work Experience ─────────────────────────────────────────── */
