@@ -8,7 +8,7 @@
  */
 
 import { motion } from "framer-motion";
-import { FaGraduationCap, FaUniversity, FaBookOpen, FaFilePdf, FaExternalLinkAlt } from "react-icons/fa";
+import { FaGraduationCap, FaBookOpen, FaFilePdf, FaExternalLinkAlt } from "react-icons/fa";
 import data from "../data/personalData";
 
 export default function Education() {
@@ -43,8 +43,8 @@ export default function Education() {
           <div className="absolute top-0 right-0 w-48 h-48 bg-brand-400/10 rounded-full blur-3xl pointer-events-none -mr-10 -mt-10" />
 
           <div className="flex items-start gap-4 mb-6">
-            <div className="w-14 h-14 rounded-2xl bg-brand-400/15 border border-brand-400/30 flex items-center justify-center text-2xl text-brand-400 shrink-0 shadow-lg">
-              <FaUniversity />
+            <div className="w-14 h-14 rounded-2xl bg-white overflow-hidden border border-brand-400/30 flex items-center justify-center text-2xl text-brand-400 shrink-0 shadow-lg">
+              <img src={`${import.meta.env.BASE_URL}images/logos/bua.png`} alt="Badr University in Assiut logo" className="w-full h-full object-contain p-1" />
             </div>
             <div>
               <span className="text-xs font-mono font-bold text-accent-400 uppercase tracking-widest">
