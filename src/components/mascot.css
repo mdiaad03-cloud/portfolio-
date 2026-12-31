@@ -1,0 +1,89 @@
+.mascot-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40; /* above page content, below the navbar and modals (z-50) */
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mascot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 84px;
+  transform-origin: 32px 81px; /* between the feet */
+  will-change: transform;
+}
+
+.mascot svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 3px 7px rgba(0, 217, 90, 0.4));
+}
+
+.mascot svg g {
+  transform-box: view-box;
+}
+
+/* Silhouette copy behind the figure: gives the thin light outline */
+.mascot-outline {
+  opacity: 0.7;
+}
+
+.mascot-outline * {
+  fill: #cbd5e1 !important;
+  stroke: #cbd5e1 !important;
+  stroke-width: 3px !important;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mascot-glyph,
+.mascot-dust {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+.mascot-glyph {
+  font: 700 10px ui-monospace, "JetBrains Mono", monospace;
+  color: #00ff87;
+  white-space: nowrap;
+}
+
+.mascot-dust {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+/* Touch: the spot he jumps for */
+.mascot-ring,
+.mascot-pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 2px solid #00ff87;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.mascot-ring {
+  box-shadow: 0 0 8px rgba(0, 255, 135, 0.7), inset 0 0 6px rgba(0, 255, 135, 0.5);
+}
+
+/* Measures the phone's bottom safe area */
+.mascot-safe {
+  position: absolute;
+  width: 0;
+  height: env(safe-area-inset-bottom, 0px);
+  visibility: hidden;
+}

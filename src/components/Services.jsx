@@ -42,14 +42,18 @@ export default function Services() {
               <div>
                 {/* Icon & Title */}
                 <div
-                  className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-6 transition-transform duration-300 group-hover:scale-110 shadow-lg"
+                  className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-6 transition-transform duration-300 group-hover:scale-110 shadow-lg${service.logo ? " overflow-hidden" : ""}`}
                   style={{
-                    backgroundColor: `${service.color}18`,
+                    backgroundColor: service.logo ? "#fff" : `${service.color}18`,
                     border: `1px solid ${service.color}35`,
                     color: service.color,
                   }}
                 >
-                  <Icon />
+                  {service.logo ? (
+                    <img src={`${import.meta.env.BASE_URL}${service.logo}`} alt="" className="w-full h-full object-contain p-2" />
+                  ) : (
+                    <Icon />
+                  )}
                 </div>
 
                 <h3 className="text-xl font-bold text-white mb-3 group-hover:text-brand-300 transition-colors">

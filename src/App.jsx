@@ -29,6 +29,7 @@ import Experience from "./components/Experience";
 import Projects from "./components/Projects";
 import CallToAction from "./components/CallToAction";
 import Footer from "./components/Footer";
+import Mascot from "./components/Mascot";
 
 export default function App() {
   return (
@@ -62,6 +63,9 @@ export default function App() {
 
       {/* 10. Footer */}
       <Footer />
+
+      {/* 11. Cursor-chasing mascot (decorative overlay) */}
+      <Mascot />
     </div>
   );
 }

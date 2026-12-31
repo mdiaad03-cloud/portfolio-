@@ -59,12 +59,22 @@ export default function Experience() {
                   </span>
                 </div>
 
-                <h4 className="text-2xl font-black text-white mt-1">
-                  {exp.company}
-                </h4>
-                <p className="text-sm font-semibold text-accent-400 mb-6">
-                  {exp.role}
-                </p>
+                <div className="flex items-start gap-3 mb-6">
+                  {exp.logo && (
+                    <div className="w-9 h-9 rounded-xl bg-white overflow-hidden flex items-center justify-center shrink-0 border border-white/10">
+                      <img src={`${import.meta.env.BASE_URL}${exp.logo}`} alt="" className="w-full h-full object-contain p-1" />
+                    </div>
+                  )}
+                  <div>
+                    {/* no top margin here: inside the flex column it would no longer collapse with the badge row */}
+                    <h4 className="text-2xl font-black text-white">
+                      {exp.company}
+                    </h4>
+                    <p className="text-sm font-semibold text-accent-400">
+                      {exp.role}
+                    </p>
+                  </div>
+                </div>
 
                 {/* Achievement Points */}
                 <ul className="space-y-3 mb-6">
@@ -115,8 +125,12 @@ export default function Experience() {
                 </div>
 
                 <div className="flex items-start gap-3 mb-3">
-                  <div className="w-9 h-9 rounded-xl bg-surface-800 flex items-center justify-center text-brand-400 text-sm shrink-0 border border-white/10 group-hover:scale-110 transition-transform">
-                    <FaBuilding />
+                  <div className={`w-9 h-9 rounded-xl ${item.logo ? "bg-white overflow-hidden" : "bg-surface-800"} flex items-center justify-center text-brand-400 text-sm shrink-0 border border-white/10 group-hover:scale-110 transition-transform`}>
+                    {item.logo ? (
+                      <img src={`${import.meta.env.BASE_URL}${item.logo}`} alt="" className={`w-full h-full object-contain ${item.logoPadding ?? "p-1"}`} />
+                    ) : (
+                      <FaBuilding />
+                    )}
                   </div>
                   <div>
                     <h4 className="text-lg font-bold text-white group-hover:text-accent-300 transition-colors">
