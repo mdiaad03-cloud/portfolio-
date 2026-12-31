@@ -7,12 +7,16 @@
  * =====================================================================
  */
 
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { FaGraduationCap, FaUniversity, FaBookOpen, FaFilePdf, FaExternalLinkAlt } from "react-icons/fa";
+import { FaGraduationCap, FaUniversity, FaBookOpen, FaFilePdf, FaImage, FaExternalLinkAlt } from "react-icons/fa";
 import data from "../data/personalData";
+import CertificateModal from "./CertificateModal";
+import toModalCertificate from "./toModalCertificate";
 
 export default function Education() {
   const edu = data.education;
+  const [openCert, setOpenCert] = useState(null);
 
   return (
     <section id="education" className="py-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto scroll-mt-24">
@@ -114,9 +118,7 @@ export default function Education() {
 
           {data.certifications.map((cert) => {
             const Icon = cert.icon;
-            const certLink = cert.certificateUrl
-              ? `${import.meta.env.BASE_URL}${cert.certificateUrl}`
-              : null;
+            const CertFileIcon = cert.certificateUrl?.endsWith(".pdf") ? FaFilePdf : FaImage;
 
             return (
               <div
@@ -132,18 +134,17 @@ export default function Education() {
                       <h4 className="text-base font-bold text-white group-hover:text-accent-300 transition-colors">
                         {cert.title}
                       </h4>
-                      {certLink && (
-                        <a
-                          href={certLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/30 text-[11px] font-bold transition-all hover:scale-105"
-                          title="View Official Certificate PDF"
+                      {cert.certificateImage && (
+                        <button
+                          type="button"
+                          onClick={() => setOpenCert(toModalCertificate(cert))}
+                          className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/30 text-[11px] font-bold transition-all hover:scale-105 cursor-pointer"
+                          title="View Official Certificate"
                         >
-                          <FaFilePdf className="text-xs text-red-300" />
+                          <CertFileIcon className="text-xs text-red-300" />
                           <span>View Certificate</span>
                           <FaExternalLinkAlt className="text-[9px]" />
-                        </a>
+                        </button>
                       )}
                     </div>
                     <p className="text-xs font-medium text-brand-400 mt-0.5">
@@ -160,6 +161,8 @@ export default function Education() {
         </motion.div>
 
       </div>
+
+      <CertificateModal certificate={openCert} onClose={() => setOpenCert(null)} />
     </section>
   );
 }
